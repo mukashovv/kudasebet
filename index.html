@@ -3,17 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Куда себет — онлайн‑сервис доставки подарочных корзин. Добавьте в корзину и закажите через WhatsApp.">
+    <meta name="description" content="Куда Себет — сервис доставки подарков по Кыргызстану. Магазины из Бишкека, Оша, Джалал-Абада, Каракола и других городов. Москва — скоро.">
     <meta name="theme-color" content="#FF6801">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Куда Себет">
-    <title>Куда себет — подарочные корзины</title>
+    <title>Куда Себет — сервис доставки подарков по Кыргызстану</title>
     <link rel="manifest" href="./site.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/app-icon-192.png">
     <link rel="icon" href="./assets/icons/app-icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
     <link rel="stylesheet" href="./assets/css/site.css">
+    <link rel="stylesheet" href="./assets/css/marketplace.css?v=3">
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-EH31YBR01M"></script>
     <script src="./build/js/google-sheet-catalog.js?v=8"></script>
@@ -28,7 +29,7 @@
     <header class="site-header" id="pageTop">
         <div class="container header-row">
             <a class="brand" href="./index.html"><img src="./assets/icons/app-icon.svg" alt=""><span>Куда Себет</span></a>
-            <div class="header-meta"><span><b>Доставка по Бишкеку</b> · вт–вс, 10:00–20:00</span></div>
+            <div class="header-meta"></div>
             <div class="header-actions">
                 <a class="header-phone" href="tel:+996509130090">+996 509 130 090</a>
                 <button class="btn btn--primary" type="button" data-open-cart>Корзина <span class="badge" data-cart-count hidden>0</span></button>
@@ -50,7 +51,7 @@
         <nav class="cat-nav" aria-label="Категории"><div class="container cat-nav__row" id="categoryNav"></div></nav>
         <div class="compact-menu" id="compactMenu" hidden>
             <div class="container">
-                <div><b>Доставка по Бишкеку</b><div class="muted">вт–вс, 10:00–20:00</div></div>
+                <div><b>Доставка по Кыргызстану</b><div class="muted">Москва — скоро</div></div>
                 <a href="tel:+996509130090"><b>Позвонить: +996 509 130 090</b></a>
                 <div class="compact-menu__actions">
                     <a class="btn account-link-mobile" href="#profile">Профиль и избранное</a>
@@ -70,37 +71,58 @@
     </aside>
 
     <main>
-        <section class="hero" aria-labelledby="homeTitle">
-            <div class="container hero__grid">
-                <div>
-                    <p class="eyebrow">Подарочные корзины · Бишкек</p>
-                    <h1 id="homeTitle">Дарите<br><span>вкусное.</span></h1>
-                    <p class="hero__lead">Фрукты, сладости и напитки в подарочных корзинах Куда Себет.</p>
-                    <div class="hero__actions">
-                        <a class="btn btn--primary btn--lg" href="#section-popular">Выбрать корзину ↗</a>
-                        <a class="hero__link" href="./personal-builder.html">Собрать свой себет <span>→</span></a>
-                    </div>
+        <section class="showcase" aria-labelledby="homeTitle">
+            <div class="container">
+                <div class="showcase__bar">
+                    <h1 id="homeTitle">Подарки от магазинов <span>вашего города</span></h1>
+                    <p>Доставка по Кыргызстану · Москва — скоро · <a href="./sell.html">Стать продавцом →</a></p>
                 </div>
-                <div class="hero__visual">
-                    <img src="./assets/img/hero-girl.jpg" alt="Улыбающаяся девушка с подарочной корзиной Куда Себет" width="1536" height="1024" fetchpriority="high">
-                    <a class="hero__delivery" href="#section-info">
-                        <span><strong>Доставка по Бишкеку</strong><small>Курьером, самовывозом или ко времени</small></span>
-                    </a>
+                <div class="showcase__grid">
+                    <article class="showcase__tile showcase__tile--peach" data-showcase="Себеттер,Куда Себеттер">
+                        <a class="showcase__title" href="#section-sebetter">Себеттер</a>
+                        <p class="showcase__sub">Подарочные корзины на любой бюджет</p>
+                        <div class="showcase__chips"><a href="#section-sebetter">Смотреть корзины</a></div>
+                        <a class="showcase__pic" href="#section-sebetter" tabindex="-1" aria-hidden="true"><img src="./assets/img/cards/kuda_sebet_s.jpg" alt="" loading="eager"></a>
+                    </article>
+                    <article class="showcase__tile showcase__tile--sage" data-showcase="Кыргыз Box">
+                        <a class="showcase__title" href="#section-kyrgyz-box">Кыргыз Box</a>
+                        <p class="showcase__sub">Местные вкусы и национальная подача</p>
+                        <div class="showcase__chips"><a href="#section-kyrgyz-box">Смотреть наборы</a></div>
+                        <a class="showcase__pic" href="#section-kyrgyz-box" tabindex="-1" aria-hidden="true"><img src="./assets/img/products/kb-apaga.png" alt="" loading="eager"></a>
+                    </article>
+                    <article class="showcase__tile showcase__tile--sky" data-showcase="Майрамдарга,Тематикалык бокстор">
+                        <a class="showcase__title" href="#section-mayramdar">К празднику</a>
+                        <p class="showcase__sub">Дни рождения, свидания, коллеги</p>
+                        <div class="showcase__chips"><a href="#section-mayramdar">Майрамдарга</a><a href="#section-tematik-box">Тематикалык бокстор</a></div>
+                        <a class="showcase__pic" href="#section-mayramdar" tabindex="-1" aria-hidden="true"><img src="./assets/img/cards/kuda_sebet_m.jpg" alt="" loading="eager"></a>
+                    </article>
+                    <article class="showcase__tile showcase__tile--sand" data-showcase="Белектер,Веган Box">
+                        <a class="showcase__title" href="#section-gifts">Белектер</a>
+                        <p class="showcase__sub">Наборы-сюрпризы и полезные подарки</p>
+                        <div class="showcase__chips"><a href="#section-gifts">Белектер</a><a href="#section-vegan-box">Веган Box</a></div>
+                        <a class="showcase__pic" href="#section-gifts" tabindex="-1" aria-hidden="true"><img src="./assets/img/cards/kuda_sebet_vip.jpg" alt="" loading="eager"></a>
+                    </article>
                 </div>
             </div>
         </section>
 
-        <nav class="container tiles" id="homeCategoryTiles" aria-label="Категории подарков">
+        <div class="container home-search-wrap">
+            <form class="home-search" id="homeSearchForm" role="search">
+                <input class="input" id="homeSearch" type="search" placeholder="Найти подарок" aria-label="Поиск подарков" autocomplete="off">
+                <button class="btn btn--primary" type="submit">Найти</button>
+            </form>
+        </div>
+
+        <nav class="container tiles" id="homeCategoryTiles" aria-label="Категории подарков" hidden>
             <a class="tile" href="#section-sebetter" data-home-tile="profile"><span class="tile__sym" aria-hidden="true">✳</span><span><strong>Себеттер</strong><small>Подарочные корзины</small></span></a>
             <a class="tile" href="#section-kyrgyz-box" data-home-tile="favorites"><span class="tile__sym" aria-hidden="true">✦</span><span><strong>Кыргыз Box</strong><small>Подарки с местным акцентом</small></span></a>
             <a class="tile" href="#section-mayramdar" data-home-tile="events"><span class="tile__sym" aria-hidden="true">🎁</span><span><strong>Майрамдарга</strong><small>Корзины к праздникам</small></span></a>
-            <a class="tile" href="./personal-builder.html"><span class="tile__sym" aria-hidden="true">＋</span><span><strong>Өзүң чогулт</strong><small>Соберите свой состав</small></span></a>
         </nav>
 
-        <section class="section" id="section-popular">
-            <div class="container">
-                <h2 class="section-title">Часто заказывают</h2>
-                <div class="grid grid--products" id="popular">
+        <section class="section shelf" id="section-popular">
+            <div class="container shelf__row">
+                <div class="shelf__head"><h2 class="section-title">Часто заказывают</h2></div>
+                <div class="grid grid--products shelf__grid" id="popular">
                     <article class="card" data-pop data-name="Куда Себет S">
                         <a href="product.html?item=sebet-s"><div class="card__img"><img src="assets/img/cards/kuda_sebet_s.jpg" alt="Куда Себет S" loading="lazy"></div></a>
                         <button class="card-favorite" type="button" data-favorite-id="sebet-s" aria-label="Сохранить в избранное">♡</button>
@@ -119,21 +141,13 @@
                         <h3><a href="product.html?item=sebet-vip">Куда Себет Vip</a></h3>
                         <div class="card__foot"><span class="price">13 790 сом</span><button class="btn btn--primary btn--sm" type="button" data-add data-name="Куда Себет Vip" data-price="13790">Добавить</button></div>
                     </article>
-                    <a class="card card--note" href="kuda-podskazki.html" aria-label="Открыть страницу Куда Подсказки">
-                        <h3>Куда Подсказки</h3>
-                        <ul class="note-list">
-                            <li><span>S корзина</span><strong>от 7 позиций</strong></li>
-                            <li><span>M корзина</span><strong>от 9 позиций</strong></li>
-                            <li><span>VIP корзина</span><strong>от 12 позиций</strong></li>
-                        </ul>
-                    </a>
                 </div>
             </div>
         </section>
 
         <div id="catalog"></div>
 
-        <section class="section" id="section-ozun-chogult">
+        <section class="section" id="section-ozun-chogult" hidden>
             <div class="container">
                 <h2 class="section-title">Өзүң чогулт</h2>
                 <div class="promo-strip">
@@ -149,6 +163,49 @@
                         <button class="btn btn--primary btn--lg btn--block" type="button" id="bAdd" disabled>Добавить набор в корзину</button>
                     </aside>
                 </div>
+            </div>
+        </section>
+
+        <section class="section shelf" id="section-shops" hidden>
+            <div class="container shelf__row">
+                <div class="shelf__head"><h2 class="section-title">Магазины</h2><p class="section-sub">Продавцы, которые доставляют в ваш город</p></div>
+                <div class="shop-tiles" id="shopTiles"></div>
+            </div>
+        </section>
+
+        <section class="section" id="section-how">
+            <div class="container">
+                <h2 class="section-title">Как это работает</h2>
+                <div class="steps">
+                    <div class="step"><h3>Выберите город и подарок</h3><p>Покажем магазины и товары, которые доставляют в ваш город.</p></div>
+                    <div class="step"><h3>Оформите заказ</h3><p>Добавьте подарки в корзину, укажите адрес и отправьте заказ в WhatsApp.</p></div>
+                    <div class="step"><h3>Получите подарок</h3><p>Магазин подтвердит заказ, пришлёт фото перед доставкой и привезёт подарок.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="section-sell">
+            <div class="container">
+                <div class="seller-cta">
+                    <div>
+                        <p class="eyebrow" style="color:#ffb78a">Для продавцов</p>
+                        <h2>Продавайте подарки<br><span>в любом регионе Кыргызстана</span></h2>
+                        <p>Откройте свой магазин в «Куда Себет»: покупатели увидят ваши товары в каталоге своего города. Подайте заявку, и мы свяжемся с вами.</p>
+                        <a class="btn btn--primary btn--lg" href="./sell.html">Стать продавцом</a>
+                    </div>
+                    <ul class="seller-cta__list">
+                        <li><b>1</b><span>Оставьте заявку на сайте</span></li>
+                        <li><b>2</b><span>Мы знакомимся и добавляем ваши товары</span></li>
+                        <li><b>3</b><span>Принимайте заказы в WhatsApp</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="section-regions">
+            <div class="container">
+                <h2 class="section-title">Города и регионы</h2>
+                <div class="regions" id="regionsGrid"></div>
             </div>
         </section>
 
@@ -193,12 +250,15 @@
                 <a class="btn" href="https://wa.me/996509130090" target="_blank" rel="noopener">WhatsApp</a>
                 <a class="btn" href="https://instagram.com/kudasebet" target="_blank" rel="noopener">Instagram</a>
                 <a class="btn" href="https://github.com/mukashovv/kudasebet/releases" target="_blank" rel="noopener">Android ↗</a>
+                <a class="btn btn--primary" href="./sell.html">Стать продавцом</a>
             </div>
         </div>
     </footer>
 
-    <script src="./assets/js/site.js?v=2"></script>
-    <script src="./assets/js/home.js"></script>
-    <script src="./assets/js/supabase-account.js?v=5"></script>
+    <script src="./assets/js/site.js?v=3"></script>
+    <script src="./assets/js/marketplace.js?v=2"></script>
+    <script src="./assets/js/home.js?v=6"></script>
+    <script src="./assets/js/quickview.js?v=3"></script>
+    <script src="./assets/js/supabase-account.js?v=6"></script>
 </body>
 </html>

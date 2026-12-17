@@ -42,6 +42,8 @@
     $("pName").textContent = product.name;
     $("pDesc").textContent = product.desc;
     $("pComp").textContent = product.composition;
+    const shopEl = $("pShop");
+    if (shopEl) { shopEl.hidden = !product.shop; shopEl.innerHTML = product.shop ? "Продавец: <strong>" + esc(product.shop) + "</strong>" + (product.allCities ? " · доставка по Кыргызстану" : product.cities && product.cities.length ? " · " + esc(product.cities.join(", ")) : "") : ""; }
     $("pPrice").textContent = product.name === "Загрузка…" ? "" : fmt(product.price);
     const active = product.available ?? ACTIVE.has(product.name);
     $("addBtn").disabled = !active;
@@ -91,10 +93,10 @@
 
   /* Добавление в корзину */
   function flash(btn, text) { const prev = btn.textContent; btn.textContent = text; setTimeout(() => { btn.textContent = prev; }, 1000); }
-  $("addBtn").addEventListener("click", (e) => { if (!(product.available ?? ACTIVE.has(product.name))) return; add(product.name, product.price); flash(e.currentTarget, "✓ Добавлено"); });
+  $("addBtn").addEventListener("click", (e) => { if (!(product.available ?? ACTIVE.has(product.name))) return; add(product.name, product.price, "", product.shop || ""); flash(e.currentTarget, "✓ Добавлено"); });
   $("recommend").addEventListener("click", (e) => {
     const b = e.target.closest("[data-add]"); if (!b) return;
-    add(b.dataset.name, Number(b.dataset.price)); flash(b, "✓ Добавлено");
+    add(b.dataset.name, Number(b.dataset.price), "", b.dataset.shop || ""); flash(b, "✓ Добавлено");
   });
 
   /* Купить сейчас */
@@ -115,7 +117,7 @@
       const address = norm(input.value);
       if (!address) { status.textContent = "Укажите точный адрес доставки"; status.classList.add("is-error"); input.focus(); return; }
       setAddr(address, null);
-      const lines = ["Здравствуйте! Хочу купить сейчас:", "Товар: " + product.name, "Цена: " + fmt(product.price), "Адрес доставки: " + cleanAddr(address)];
+      const lines = ["Здравствуйте! Хочу купить сейчас через «Куда Себет»:", "Магазин: " + (product.shop || "KeyMarket"), "Товар: " + product.name, "Цена: " + fmt(product.price), "Адрес доставки: " + cleanAddr(address)];
       window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
       closeAll();
     };
@@ -129,6 +131,8 @@
     rowsSignature = signature;
     const current = ++generation;
     const list = SC.parseRows(rows);
+    if (window.KSM) list.push(...(await window.KSM.sellerItems()));
+    if (current !== generation) return;
     const base = products[slug];
     // Keep old bookmarks working while new links use the table code or name.
     const match = (p) => p.slug === slug || SC.slug(p.name) === slug || (base && SC.key(p.name) === SC.key(base.name));
@@ -167,7 +171,7 @@
       card.innerHTML = `<a href="${esc(href)}"><div class="card__img"><img src="${esc(img)}" alt="${esc(item.name)}" loading="lazy"></div></a>
         <button class="card-favorite" type="button" data-favorite-id="${esc(item.slug)}" aria-label="Сохранить в избранное">♡</button>
         <h3><a href="${esc(href)}">${esc(item.name)}</a></h3><p class="card__desc">${esc(item.desc)}</p>
-        <div class="card__foot"><span class="price">${active ? fmt(item.price) : "Скоро"}</span>${active ? `<button class="btn btn--primary btn--sm" type="button" data-add data-name="${esc(item.name)}" data-price="${item.price}">В корзину</button>` : `<button class="btn btn--sm" type="button" disabled>Скоро</button>`}</div>`;
+        <div class="card__foot"><span class="price">${active ? fmt(item.price) : "Скоро"}</span>${active ? `<button class="btn btn--primary btn--sm" type="button" data-add data-name="${esc(item.name)}" data-price="${item.price}" data-shop="${esc(item.shop || "")}">В корзину</button>` : `<button class="btn btn--sm" type="button" disabled>Скоро</button>`}</div>`;
     }));
     if (window.KudaSebetAccount) window.KudaSebetAccount.catalogChanged();
   }

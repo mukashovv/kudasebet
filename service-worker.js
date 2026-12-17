@@ -1,4 +1,4 @@
-const CACHE_NAME = "kuda-sebet-app-v23";
+const CACHE_NAME = "kuda-sebet-app-v24";
 const APP_SHELL = [
   "./index.html",
   "./personal-builder.html",
@@ -18,6 +18,11 @@ const APP_SHELL = [
   "./assets/js/supabase-account.js?v=3",
   "./assets/css/webapp.css",
   "./assets/js/app.js",
+  "./sell.html",
+  "./assets/css/marketplace.css?v=1",
+  "./assets/js/marketplace.js?v=1",
+  "./assets/js/quickview.js?v=1",
+  "./assets/js/sell.js?v=1",
   "./assets/js/home.js",
   "./assets/js/product.js",
   "./assets/js/site.js",
@@ -60,6 +65,7 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes("/admin/")) return; // кабинет продавца всегда берём из сети
   event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
     if (response.ok && response.type === "basic") {
       const copy = response.clone();

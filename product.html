@@ -15,6 +15,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
     <link rel="stylesheet" href="./assets/css/site.css">
     <link rel="stylesheet" href="./assets/css/product-share.css">
+    <link rel="stylesheet" href="./assets/css/marketplace.css?v=2">
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-EH31YBR01M"></script>
     <script>
@@ -28,7 +29,7 @@
     <header class="site-header" id="pageTop">
         <div class="container header-row">
             <a class="brand" href="./index.html"><img src="./assets/icons/app-icon.svg" alt=""><span>Куда Себет</span></a>
-            <div class="header-meta"><span><b>Доставка по Бишкеку</b> · вт–вс, 10:00–20:00</span></div>
+            <div class="header-meta"></div>
             <div class="header-actions">
                 <a class="header-phone" href="tel:+996509130090">+996 509 130 090</a>
                 <button class="btn btn--primary" type="button" data-open-cart>Корзина <span class="badge" data-cart-count hidden>0</span></button>
@@ -52,6 +53,7 @@
                 </div>
                 <div class="details">
                     <h1 id="pName"></h1>
+                    <p class="details__shop" id="pShop" hidden></p>
                     <p class="details__desc" id="pDesc"></p>
                     <p class="details__comp"><strong>Состав:</strong> <span id="pComp"></span></p>
                     <span class="price" id="pPrice"></span>
@@ -82,10 +84,11 @@
         </div>
     </footer>
 
-    <script src="./assets/js/site.js?v=2"></script>
+    <script src="./assets/js/site.js?v=3"></script>
     <script src="./build/js/google-sheet-catalog.js?v=8"></script>
+    <script src="./assets/js/marketplace.js?v=2"></script>
     <script src="./assets/js/product-share.js"></script>
-    <script src="./assets/js/product.js"></script>
+    <script src="./assets/js/product.js?v=3"></script>
     <script src="./assets/js/supabase-account.js?v=5"></script>
 </body>
 </html>

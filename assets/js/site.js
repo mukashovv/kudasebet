@@ -5,6 +5,7 @@
   const ADDR_KEY = "kuda_sebet_delivery_address_v1";
   const COORDS_KEY = "kuda_sebet_delivery_coords_v1";
   const WA = "996509130090";
+  const DEFAULT_SHOP = "KeyMarket";
   const FALLBACK = "assets/img/cards/kuda_sebet_s-removebg-preview_square.png";
   const IMG = {
     "Куда Себет S": "assets/img/cards/kuda_sebet_s.jpg",
@@ -35,16 +36,18 @@
       const d = JSON.parse(store.get(CART_KEY) || "[]");
       cart = Array.isArray(d) ? d.filter((i) => i && i.name).map((i) => ({
         name: String(i.name), price: Number(i.price) || 0,
-        qty: Math.max(1, Number(i.qty) || 1), details: typeof i.details === "string" ? i.details : ""
+        qty: Math.max(1, Number(i.qty) || 1), details: typeof i.details === "string" ? i.details : "",
+        shop: typeof i.shop === "string" ? i.shop : ""
       })) : [];
     } catch (e) { cart = []; }
   }
   const saveCart = () => store.set(CART_KEY, JSON.stringify(cart));
-  function add(name, price, details) {
+  function add(name, price, details, shop) {
     loadCart();
     details = details || "";
-    const ex = cart.find((i) => i.name === name && i.price === Number(price) && i.details === details);
-    if (ex) ex.qty += 1; else cart.push({ name, price: Number(price), qty: 1, details });
+    shop = shop || "";
+    const ex = cart.find((i) => i.name === name && i.price === Number(price) && i.details === details && (i.shop || "") === shop);
+    if (ex) ex.qty += 1; else cart.push({ name, price: Number(price), qty: 1, details, shop });
     saveCart(); renderCart();
   }
 
@@ -131,7 +134,7 @@
       total += it.price * it.qty; count += it.qty;
       return `<div class="cart-row">
         <img src="${esc(IMG[it.name] || FALLBACK)}" alt="">
-        <div><div class="cart-row__name">${esc(it.name)}</div>${it.details ? `<div class="cart-row__details">${esc(it.details)}</div>` : ""}
+        <div><div class="cart-row__name">${esc(it.name)}</div><div class="cart-row__shop">${esc(it.shop || DEFAULT_SHOP)}</div>${it.details ? `<div class="cart-row__details">${esc(it.details)}</div>` : ""}
           <div class="qty"><button type="button" data-act="dec" data-i="${i}" aria-label="Меньше">−</button><span>${it.qty}</span><button type="button" data-act="inc" data-i="${i}" aria-label="Больше">+</button></div></div>
         <div class="cart-row__sum">${fmt(it.price * it.qty)}</div></div>`;
     }).join("");
@@ -177,14 +180,22 @@
     const address = norm(addrInput.value || getAddr());
     if (!address) { addrStatus.textContent = "Укажите адрес доставки"; addrStatus.classList.add("is-error"); addrInput.focus(); return; }
     setAddr(address, getCoords());
-    const lines = ["Здравствуйте! Хочу заказать:", "Адрес доставки: " + cleanAddr(address)];
+    const city = window.KSM ? window.KSM.city.get() : "";
+    const lines = ["Здравствуйте! Хочу заказать через «Куда Себет»:"];
+    if (city) lines.push("Город: " + city);
+    lines.push("Адрес доставки: " + cleanAddr(address));
     let total = 0;
-    cart.forEach((it) => {
-      lines.push("• " + it.name + " × " + it.qty + " — " + it.price * it.qty + " сом");
-      if (it.details) lines.push("   " + it.details);
-      total += it.price * it.qty;
+    const byShop = new Map();
+    cart.forEach((it) => { const s = it.shop || DEFAULT_SHOP; if (!byShop.has(s)) byShop.set(s, []); byShop.get(s).push(it); });
+    byShop.forEach((items, shop) => {
+      lines.push("", "Магазин: " + shop);
+      items.forEach((it) => {
+        lines.push("• " + it.name + " × " + it.qty + " — " + it.price * it.qty + " сом");
+        if (it.details) lines.push("   " + it.details);
+        total += it.price * it.qty;
+      });
     });
-    lines.push("Итого: " + total + " сом");
+    lines.push("", "Итого: " + total + " сом");
     window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
   });
 
@@ -216,5 +227,5 @@
 
   loadCart(); renderCart();
 
-  window.KS = { add, fmt, esc, norm, FALLBACK, IMG, WA, modal, closeAll, openCart, geo, getAddr, setAddr, cleanAddr, inputAddr };
+  window.KS = { DEFAULT_SHOP, add, fmt, esc, norm, FALLBACK, IMG, WA, modal, closeAll, openCart, geo, getAddr, setAddr, cleanAddr, inputAddr };
 })();

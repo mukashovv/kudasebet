@@ -44,7 +44,15 @@
   ];
 
   /* ---------- Каталог ---------- */
-  const STATIC_NAV = [["#section-ozun-chogult", "Өзүң чогулт"], ["#section-app", "Приложение"], ["./personal-builder.html", "Личный конструктор"]];
+  const M = window.KSM;
+  let shopFilter = "", query = "", sheetLoaded = false;
+  const visible = (p) => M.inCity(p) && (!shopFilter || key(M.shopOf(p)) === key(shopFilter))
+    && (!query || [p.name, p.category, M.shopOf(p), p.desc, p.composition].some((x) => key(x).includes(key(query))));
+  const inScope = (p) => M.inCity(p);
+
+  const STATIC_NAV = [["#section-app", "Приложение"]];
+  const SHELF_LIMIT = 6;
+  const expanded = new Set();
   let activeNav = "";
 
   function card(p) {
@@ -52,22 +60,36 @@
     const canOpen = active || p.sheet;
     const href = "product.html?item=" + encodeURIComponent(p.slug);
     const favoriteId = p.slug || window.KudaSebetSheetCatalog.slug(p.name);
-    const media = `<div class="card__img">${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}<img src="${esc(p.img || window.KudaSebetSheetCatalog.DEFAULT_PHOTO)}" alt="${esc(p.name)}" loading="lazy"></div>`;
-    const cost = active || p.sheet ? fmt(p.price) : "Скоро";
-    return `<article class="card${active ? "" : " card--soon"}">
+    const media = `<div class="card__img"><img src="${esc(p.img || IMG[p.name] || window.KudaSebetSheetCatalog?.DEFAULT_PHOTO || FALLBACK)}" alt="${esc(p.name)}" loading="lazy"></div>`;
+    const cost = canOpen ? fmt(p.price) : "Скоро";
+    return `<article class="card pcard-m${active ? "" : " card--soon"}" data-pop data-name="${esc(p.name)}">
       ${canOpen ? `<a href="${href}">${media}</a>` : media}
       ${canOpen ? `<button class="card-favorite" type="button" data-favorite-id="${esc(favoriteId)}" aria-label="Сохранить в избранное">♡</button>` : ""}
-      <div class="card__cat">${esc(p.category)}</div>
       <h3>${canOpen ? `<a href="${href}">${esc(p.name)}</a>` : esc(p.name)}</h3>
-      <p class="card__desc">${esc(p.desc)}</p>
-      <div class="card__foot"><span class="price">${cost}</span>
-        ${active ? `<button class="btn btn--primary btn--sm" type="button" data-add data-name="${esc(p.name)}" data-price="${p.price}">В корзину</button>` : `<button class="btn btn--sm" type="button" disabled>Скоро</button>`}
-      </div></article>`;
+      <div class="pcard-m__row"><span class="pcard-m__shop">${esc(M.shopOf(p))}</span><span class="pcard-m__price">${cost}</span></div>
+      </article>`;
   }
+
+  function shelf(id, title, items, sub) {
+    const open = expanded.has(id) || items.length <= SHELF_LIMIT;
+    const shown = open ? items : items.slice(0, SHELF_LIMIT);
+    const more = items.length > SHELF_LIMIT
+      ? `<button class="shelf__more" type="button" data-shelf-toggle="${esc(id)}">${open ? "Свернуть" : "Смотреть все · " + items.length}<span aria-hidden="true">${open ? "↑" : "↗"}</span></button>` : "";
+    return `<section class="section shelf" id="${esc(id)}"><div class="container shelf__row">
+      <div class="shelf__head"><h2 class="section-title">${esc(title)}</h2>${sub ? `<p class="section-sub">${esc(sub)}</p>` : ""}${more}</div>
+      <div class="grid grid--products shelf__grid">${shown.map(card).join("")}</div></div></section>`;
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-shelf-toggle]"); if (!b) return;
+    const id = b.dataset.shelfToggle;
+    if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+    renderCatalog();
+    if (!expanded.has(id)) document.getElementById(id)?.scrollIntoView({ block: "start" });
+  });
 
   function groups() {
     const map = new Map();
-    catalog.filter((p) => !window.KudaSebetSheetCatalog?.isPopular(p.category)).forEach((p) => {
+    catalog.filter((p) => !window.KudaSebetSheetCatalog?.isPopular(p.category) && visible(p)).forEach((p) => {
       const id = sectionId(p.category);
       if (!map.has(id)) map.set(id, { id, title: p.category, items: [] });
       map.get(id).items.push(p);
@@ -75,9 +97,22 @@
     return [...map.values()];
   }
 
+  function emptyState() {
+    const c = M.city.get();
+    if (query || shopFilter) return `<section class="section"><div class="container"><div class="empty"><h3>Ничего не нашли</h3><p>Попробуйте изменить запрос или сбросить фильтры.</p><div class="empty__actions"><button class="btn btn--primary" type="button" data-reset-filters>Сбросить фильтры</button></div></div></div></section>`;
+    return `<section class="section"><div class="container"><div class="empty"><h3>В городе ${esc(c)} пока нет подарков</h3><p>Мы только открываем этот город. Станьте первым продавцом в ${esc(c)} или выберите другой город.</p><div class="empty__actions"><a class="btn btn--primary" href="./sell.html">Стать продавцом</a><button class="btn" type="button" data-open-city>Выбрать другой город</button></div></div></div></section>`;
+  }
+  function filterBar() {
+    if (!query && !shopFilter) return "";
+    const what = [shopFilter ? "магазин «" + esc(shopFilter) + "»" : "", query ? "запрос «" + esc(query) + "»" : ""].filter(Boolean).join(", ");
+    return `<section class="section" style="padding:20px 0 0;border:0"><div class="container"><div class="filter-bar"><span>Показано: ${what}</span><button class="link-btn" type="button" data-reset-filters>Сбросить</button></div></div></section>`;
+  }
   function renderCatalog() {
-    $("catalog").innerHTML = groups().map((g) => `<section class="section" id="${g.id}"><div class="container">
-      <h2 class="section-title">${esc(g.title)}</h2><div class="grid grid--products">${g.items.map(card).join("")}</div></div></section>`).join("");
+    const gs = groups();
+    $("catalog").innerHTML = filterBar() + (gs.length ? "" : emptyState()) + gs.map((g) => shelf(g.id, g.title, g.items)).join("");
+    renderPopular();
+    renderShops();
+    renderShowcase();
     updateAccountCatalog();
   }
 
@@ -104,9 +139,63 @@
 
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-add]"); if (!b) return;
-    add(b.dataset.name, Number(b.dataset.price));
+    add(b.dataset.name, Number(b.dataset.price), "", b.dataset.shop || "");
     const prev = b.textContent; b.textContent = "✓ Добавлено";
     setTimeout(() => { b.textContent = prev; }, 1000);
+  });
+
+  function renderPopular() {
+    if (!sheetLoaded) return;
+    const sec = $("section-popular");
+    const popular = catalog.filter((p) => window.KudaSebetSheetCatalog.isPopular(p.category) && visible(p));
+    sec.hidden = !popular.length;
+    $("popular").innerHTML = popular.map(card).join("");
+  }
+
+  /* ---------- Плитки категорий вверху ---------- */
+  function renderShowcase() {
+    if (!sheetLoaded) return;
+    document.querySelectorAll("[data-showcase]").forEach((tile) => {
+      const cats = tile.dataset.showcase.split(",").map(key);
+      const items = catalog.filter((p) => inScope(p) && cats.includes(key(p.category)) && p.img);
+      const img = tile.querySelector(".showcase__pic img");
+      if (items[0] && img && img.getAttribute("src") !== items[0].img) img.src = items[0].img;
+      const chips = tile.querySelector(".showcase__chips");
+      if (items.length && new Set(items.map((p) => key(p.category))).size === 1) {
+        // Одна категория — показываем сами товары, клик открывает окно товара
+        chips.innerHTML = items.slice(0, 3).map((p) => `<a href="product.html?item=${encodeURIComponent(p.slug)}">${esc(p.name)}</a>`).join("");
+      } else {
+        // Несколько категорий — ссылки на разделы, которых нет в городе, прячем
+        chips.querySelectorAll("a").forEach((a) => { a.hidden = !document.querySelector(a.getAttribute("href")); });
+      }
+      tile.hidden = !items.length;
+    });
+  }
+
+  /* ---------- Магазины ---------- */
+  function renderShops() {
+    const sec = $("section-shops"); if (!sec || !sheetLoaded) return;
+    const map = new Map();
+    catalog.filter((p) => inScope(p) && !window.KudaSebetSheetCatalog?.isPopular(p.category)).forEach((p) => {
+      const s = M.shopOf(p); if (!map.has(s)) map.set(s, []); map.get(s).push(p);
+    });
+    const shops = [...map].filter(([, items]) => items.length);
+    sec.hidden = !shops.length || !!query || !!shopFilter;
+    $("shopTiles").innerHTML = shops.map(([name, items]) => {
+      const pics = items.map((p) => p.img).filter(Boolean).filter((u, i, a) => a.indexOf(u) === i).slice(0, 3);
+      while (pics.length && pics.length < 3) pics.push(pics[0]);
+      const from = Math.min(...items.map((p) => Number(p.price) || Infinity));
+      return `<button class="shop-tile" type="button" data-shop-filter="${esc(name)}">
+        <span class="shop-tile__pics">${pics.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</span>
+        <strong>${esc(name)}</strong>
+        <small>${items.length} ${plural(items.length, "товар", "товара", "товаров")}${Number.isFinite(from) ? " · от " + fmt(from) : ""}</small></button>`;
+    }).join("");
+  }
+  const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-shop-filter]"); if (!b) return;
+    shopFilter = b.dataset.shopFilter; renderCatalog(); renderNav();
+    $("catalog").scrollIntoView({ block: "start" });
   });
 
   /* ---------- Google Sheets ---------- */
@@ -132,20 +221,12 @@
       const slug = sp.slug;
       next.push({ ...base, ...sp, slug, desc: sp.desc || base.desc, sheet: true, tag: base.tag || sp.category.slice(0, 1) });
     });
-    await Promise.all(next.map(async (p) => { p.img = await window.KudaSebetSheetCatalog.resolvePhoto(p.photo); IMG[p.name] = p.img; }));
+    const extra = await M.sellerItems();
+    extra.forEach((sp) => next.push({ ...sp, sheet: true, tag: "" }));
+    await Promise.all(next.map(async (p) => { p.img = p.sellerItem && p.photos[0] ? p.photos[0] : await window.KudaSebetSheetCatalog.resolvePhoto(p.photo); IMG[p.name] = p.img; }));
     catalog = next;
+    sheetLoaded = true;
     renderCatalog(); renderNav();
-    const popular = catalog.filter((p) => window.KudaSebetSheetCatalog.isPopular(p.category));
-    const note = $("popular").querySelector(".card--note");
-    $("popular").innerHTML = popular.map((p) => {
-      const active = p.available ?? ACTIVE.has(p.name), href = "product.html?item=" + encodeURIComponent(p.slug);
-      return `<article class="card" data-pop data-name="${esc(p.name)}">
-        <a href="${href}"><div class="card__img"><img src="${esc(p.img || IMG[p.name] || FALLBACK)}" alt="${esc(p.name)}" loading="lazy"></div></a>
-        <button class="card-favorite" type="button" data-favorite-id="${esc(p.slug)}" aria-label="Сохранить в избранное">♡</button>
-        <h3><a href="${href}">${esc(p.name)}</a></h3>
-        <div class="card__foot"><span class="price">${fmt(p.price)}</span>${active ? `<button class="btn btn--primary btn--sm" type="button" data-add data-name="${esc(p.name)}" data-price="${p.price}">Добавить</button>` : `<button class="btn btn--sm" type="button" disabled>Скоро</button>`}</div></article>`;
-    }).join("");
-    if (note) $("popular").append(note);
     updateAccountCatalog();
   }
 
@@ -199,22 +280,52 @@
 
   /* ---------- Информация ---------- */
   const INFO = {
-    delivery: ["Способы доставки", "<p>Доставка курьером по городу, самовывоз из пункта выдачи или точечная доставка ко времени.</p><p>В день отправки присылаем фото готовой корзины перед выездом.</p>"],
-    payment: ["Способы оплаты", "<p>Онлайн-оплата картой, перевод по номеру телефона и безналичный счет для компаний.</p><p>Чек и подтверждение оплаты отправляются сразу после оформления.</p>"],
-    safety: ["Безопасность заказа", "<p>Каждая корзина собирается вручную и фиксируется для безопасной перевозки.</p><p>Перед отправкой проводится контроль качества и проверка комплектации.</p>"],
-    policy: ["Политика конфиденциальности", "<p>1. Мы собираем только минимально необходимые данные: имя, телефон, адрес доставки, состав заказа и способ оплаты.</p><p>2. Данные используются только для обработки заказа, доставки, обратной связи и возврата средств при необходимости.</p><p>3. Мы не передаем данные третьим лицам, кроме служб доставки и платежных провайдеров.</p><p>4. Данные хранятся ограниченный срок и защищены техническими и организационными мерами.</p><p>5. Для запроса удаления данных можно написать на support@mukashov.com.</p>"]
+    delivery: ["Способы доставки", "<p>Доставка курьером по городу, самовывоз или доставка ко времени. Условия и сроки зависят от магазина и города, их уточняют при подтверждении заказа.</p><p>Перед выездом магазин присылает фото готового подарка.</p>"],
+    payment: ["Способы оплаты", "<p>Оплата картой, переводом по номеру телефона или безналичным счётом для компаний. Способ согласуется с магазином при подтверждении заказа.</p>"],
+    safety: ["Безопасность заказа", "<p>Каждый подарок собирается вручную и фиксируется для безопасной перевозки. Перед отправкой магазин проверяет комплектацию.</p><p>Если что-то пошло не так, напишите в поддержку, и мы разберёмся вместе с магазином.</p>"],
+    policy: ["Политика конфиденциальности", "<p>1. Мы собираем только минимально необходимые данные: имя, телефон, адрес доставки, состав заказа и способ оплаты.</p><p>2. Данные используются только для обработки заказа, доставки, обратной связи и возврата средств при необходимости.</p><p>3. Для выполнения заказа данные передаются выбранному магазину, службам доставки и платёжным провайдерам; иным третьим лицам мы их не передаём.</p><p>4. Данные хранятся ограниченный срок и защищены техническими и организационными мерами.</p><p>5. Для запроса удаления данных можно написать на support@mukashov.com.</p>"]
   };
   document.querySelectorAll("[data-info]").forEach((b) => b.addEventListener("click", () => {
     const it = INFO[b.dataset.info]; if (it) window.KS.modal(it[0], it[1]);
   }));
 
+  window.KSHome = {
+    find: (slug) => catalog.find((p) => p.slug === slug && !window.KudaSebetSheetCatalog?.isPopular(p.category)) || catalog.find((p) => p.slug === slug),
+    similar: (p, n) => {
+      const ok = (x) => x.slug !== p.slug && ((x.available ?? ACTIVE.has(x.name)) || x.sheet) && inScope(x) && !window.KudaSebetSheetCatalog?.isPopular(x.category);
+      const same = catalog.filter((x) => ok(x) && x.category === p.category), rest = catalog.filter((x) => ok(x) && x.category !== p.category);
+      return same.concat(rest).filter((x, i, a) => a.findIndex((y) => y.slug === x.slug) === i).slice(0, n || 12);
+    }
+  };
+
   /* ---------- Старт ---------- */
   // Wait for the table before allowing purchases from the built-in catalog.
   if (window.KudaSebetSheetCatalog) {
     catalog.forEach(p => { p.available = false; });
-    $("popular").querySelectorAll("[data-add]").forEach(button => { button.disabled = true; });
   }
   renderCatalog(); renderNav(); renderBuilder();
+  function renderRegions() {
+    const g = $("regionsGrid"); if (!g) return;
+    g.innerHTML = M.REGIONS.map((r) => `<div class="region"><h3>${esc(r.name)}</h3><div class="region__cities">${r.cities.map((c) => `<button class="chip${key(c) === key(M.city.get()) ? " is-on" : ""}" type="button" data-pick-city="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>`).join("")
+      + `<div class="region region--soon"><h3>Скоро</h3><div class="region__cities">${M.SOON.map((c) => `<button class="chip chip--soon" type="button" data-soon-city="${esc(c)}">${esc(c)} · скоро</button>`).join("")}</div></div>`;
+  }
+  document.addEventListener("click", (e) => {
+    const p = e.target.closest("#regionsGrid [data-pick-city]"), s = e.target.closest("#regionsGrid [data-soon-city]");
+    if (p) { M.city.set(p.dataset.pickCity); window.scrollTo({ top: 0 }); }
+    if (s) window.open(M.wa("Здравствуйте! Хочу узнать о запуске «Куда Себет» в городе " + s.dataset.soonCity + "."), "_blank", "noopener");
+  });
+  renderRegions();
+  M.city.onChange(() => { renderRegions(); renderCatalog(); renderNav(); });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-reset-filters]")) { shopFilter = ""; query = ""; const i = $("homeSearch"); if (i) i.value = ""; renderCatalog(); renderNav(); }
+  });
+  const searchForm = $("homeSearchForm");
+  if (searchForm) {
+    const run = () => { query = norm($("homeSearch").value); renderCatalog(); renderNav(); if (query) $("catalog").scrollIntoView({ block: "start" }); };
+    searchForm.addEventListener("submit", (e) => { e.preventDefault(); run(); });
+    $("homeSearch").addEventListener("input", () => { if (!$("homeSearch").value) { query = ""; renderCatalog(); renderNav(); } });
+    const q0 = new URLSearchParams(location.search).get("q"); if (q0) { $("homeSearch").value = q0; query = norm(q0); renderCatalog(); renderNav(); }
+  }
   const SC = window.KudaSebetSheetCatalog;
   if (SC) {
     SC.loadRows("Себеттер").then(applyBaskets).catch(error => console.warn("Каталог себетов не обновлён.", error));
